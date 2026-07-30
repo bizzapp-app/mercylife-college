@@ -13,8 +13,8 @@ export const CONFIG = {
 
   // Supabase Configuration Storage Keys
   STORAGE_KEYS: {
-    SUPABASE_URL: "mercylife_supabase_url",
-    SUPABASE_ANON_KEY: "mercylife_supabase_anon_key",
+    SUPABASE_URL: "https://ozljxcotxetvjovrlgig.supabase.co",
+    SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96bGp4Y290eGV0dmpvdnJsZ2lnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0MTg3MzgsImV4cCI6MjEwMDk5NDczOH0.NTT5gFA6rD7vkXjlE3h0cq_pYB6ETFTh8f_WcGj_7C4",
     CURRENT_USER: "mercylife_current_user",
     THEME_MODE: "mercylife_theme_mode",
     SCHOOL_INFO: "mercylife_school_info",
