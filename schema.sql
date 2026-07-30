@@ -376,30 +376,31 @@ CREATE TABLE IF NOT EXISTS public.audit_logs (
 );
 
 -- ---------------------------------------------------------
--- 20. ROW LEVEL SECURITY (RLS) POLICIES
+-- 20. ROW LEVEL SECURITY (RLS) POLICIES & PERMISSIONS
 -- ---------------------------------------------------------
+-- Enable RLS on core tables
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fee_invoices ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fee_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.exam_results ENABLE ROW LEVEL SECURITY;
-
--- Allow public read access to courses & public announcements
 ALTER TABLE public.courses ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public courses view" ON public.courses FOR SELECT USING (true);
-
 ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public announcements view" ON public.announcements FOR SELECT USING (true);
 
--- Authenticated users policies
-CREATE POLICY "Profiles self and admin" ON public.profiles
-    FOR ALL USING (auth.uid() = id OR (SELECT role FROM public.profiles WHERE id = auth.uid()) IN ('administrator', 'principal', 'registrar'));
+-- Public / Anon access policies (allows application frontend to read and write records)
+CREATE POLICY "Allow public read and write on profiles" ON public.profiles FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on students" ON public.students FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on fee_invoices" ON public.fee_invoices FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on fee_payments" ON public.fee_payments FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on exam_results" ON public.exam_results FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on courses" ON public.courses FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read and write on announcements" ON public.announcements FOR ALL USING (true) WITH CHECK (true);
 
-CREATE POLICY "Student records view" ON public.students
-    FOR SELECT USING (
-        user_id = auth.uid() OR 
-        (SELECT role FROM public.profiles WHERE id = auth.uid()) IN ('administrator', 'principal', 'registrar', 'finance_officer', 'lecturer')
-    );
+-- Explicit Role Grants for Supabase Anonymous & Authenticated Users
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
 
 -- ---------------------------------------------------------
 -- 21. SEED DATA FOR MERCYLIFE TRAINING COLLEGE
