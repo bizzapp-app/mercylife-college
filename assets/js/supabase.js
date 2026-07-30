@@ -1,0 +1,478 @@
+// =========================================================
+// MERCYLIFE TRAINING COLLEGE - SUPABASE SDK INTEGRATION
+// =========================================================
+import { createClient } from '@supabase/supabase-js';
+import { getSupabaseCredentials } from './config.js';
+
+const { url, anonKey } = getSupabaseCredentials();
+
+// Initialize official Supabase Client
+export const supabase = createClient(url, anonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true
+  }
+});
+
+// Mock Local Storage Database State for Fallback / Immediate Demo Evaluation
+const MOCK_STORAGE_KEY = 'mercylife_mock_db_v1';
+
+function getMockDB() {
+  const data = localStorage.getItem(MOCK_STORAGE_KEY);
+  if (data) {
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      console.error("Error parsing mock DB", e);
+    }
+  }
+  
+  // Seed Initial Mock Database for Mercylife Training College
+  const initialDB = {
+    students: [
+      {
+        id: "std-001",
+        admission_no: "MTC/2026/0101",
+        full_name: "Jane Wambui Njeri",
+        gender: "Female",
+        dob: "2003-05-14",
+        national_id: "38921045",
+        phone: "+254 712 987 654",
+        email: "jane.wambui@student.mercylifecollege.ac.ke",
+        guardian_name: "Peter Njeri",
+        guardian_phone: "+254 722 111 222",
+        emergency_contact: "+254 722 111 222 (Father)",
+        county: "Kiambu",
+        nationality: "Kenyan",
+        religion: "Christian",
+        medical_conditions: "None",
+        course_id: "crs-001",
+        course_name: "Diploma in Clinical Medicine & Surgery",
+        current_semester: "Semester 1",
+        status: "active",
+        kcse_grade: "C+",
+        passport_photo_url: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+        created_at: "2026-01-10"
+      },
+      {
+        id: "std-002",
+        admission_no: "MTC/2026/0102",
+        full_name: "David Ochieng Otieno",
+        gender: "Male",
+        dob: "2002-11-20",
+        national_id: "37812904",
+        phone: "+254 733 456 789",
+        email: "david.ochieng@student.mercylifecollege.ac.ke",
+        guardian_name: "Mary Otieno",
+        guardian_phone: "+254 733 888 999",
+        emergency_contact: "+254 733 888 999 (Mother)",
+        county: "Kisumu",
+        nationality: "Kenyan",
+        religion: "Christian",
+        medical_conditions: "Penicillin Allergy",
+        course_id: "crs-002",
+        course_name: "Diploma in Nursing (KRCHN)",
+        current_semester: "Semester 1",
+        status: "active",
+        kcse_grade: "B-",
+        passport_photo_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+        created_at: "2026-01-12"
+      },
+      {
+        id: "std-003",
+        admission_no: "MTC/2026/0103",
+        full_name: "Aminah Hassan Omar",
+        gender: "Female",
+        dob: "2004-02-08",
+        national_id: "39041562",
+        phone: "+254 701 234 567",
+        email: "aminah.hassan@student.mercylifecollege.ac.ke",
+        guardian_name: "Hassan Omar",
+        guardian_phone: "+254 701 999 000",
+        emergency_contact: "+254 701 999 000 (Father)",
+        county: "Mombasa",
+        nationality: "Kenyan",
+        religion: "Muslim",
+        medical_conditions: "Asthma",
+        course_id: "crs-005",
+        course_name: "Diploma in Medical Laboratory Technology",
+        current_semester: "Semester 1",
+        status: "active",
+        kcse_grade: "C",
+        passport_photo_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+        created_at: "2026-01-15"
+      }
+    ],
+    courses: [
+      {
+        id: "crs-001",
+        code: "DCM-101",
+        name: "Diploma in Clinical Medicine & Surgery",
+        department: "Clinical Medicine",
+        duration_months: 36,
+        fees_per_semester: 65000,
+        description: "Comprehensive medical officer training program focusing on clinical diagnosis, pharmacotherapy, minor surgical skills, and outpatient emergency care at Mercylite Hospital.",
+        requirements: "KCSE Mean Grade C Plain with C in Biology & Chemistry"
+      },
+      {
+        id: "crs-002",
+        code: "DNS-201",
+        name: "Diploma in Nursing (KRCHN)",
+        department: "Nursing",
+        duration_months: 36,
+        fees_per_semester: 60000,
+        description: "Prepares registered nurses for hospital ward management, patient care, maternal health, and clinical rotations.",
+        requirements: "KCSE Mean Grade C Plain with C in Biology & Chemistry"
+      },
+      {
+        id: "crs-003",
+        code: "DCH-301",
+        name: "Diploma in Community Health & Development",
+        department: "Community Health",
+        duration_months: 24,
+        fees_per_semester: 45000,
+        description: "Epidemiology, public sanitation, immunization outreach, and community healthcare initiatives.",
+        requirements: "KCSE Mean Grade C- (Minus)"
+      },
+      {
+        id: "crs-004",
+        code: "HMT-401",
+        name: "Certificate in Health Records & Information Tech",
+        department: "Health Records",
+        duration_months: 18,
+        fees_per_semester: 38000,
+        description: "ICD-11 medical coding, health statistics, database administration, and privacy regulations.",
+        requirements: "KCSE Mean Grade D+"
+      },
+      {
+        id: "crs-005",
+        code: "MLT-501",
+        name: "Diploma in Medical Laboratory Technology",
+        department: "Laboratory Sciences",
+        duration_months: 36,
+        fees_per_semester: 62000,
+        description: "Diagnostic hematology, clinical microbiology, biochemistry, and blood transfusion protocols.",
+        requirements: "KCSE Mean Grade C Plain"
+      }
+    ],
+    units: [
+      { id: "unt-101", code: "ANA-101", name: "Human Anatomy & Histology I", course_id: "crs-001", semester: "Semester 1", hours: 60 },
+      { id: "unt-102", code: "PHY-102", name: "Medical Physiology", course_id: "crs-001", semester: "Semester 1", hours: 60 },
+      { id: "unt-103", code: "FAR-103", name: "Pharmacology & Therapeutics", course_id: "crs-001", semester: "Semester 2", hours: 45 },
+      { id: "unt-201", code: "NUR-201", name: "Fundamentals of Nursing Practice", course_id: "crs-002", semester: "Semester 1", hours: 75 },
+      { id: "unt-202", code: "MAT-202", name: "Maternal & Child Health Nursing", course_id: "crs-002", semester: "Semester 2", hours: 60 }
+    ],
+    invoices: [
+      {
+        id: "inv-001",
+        invoice_no: "INV-2026-001",
+        student_id: "std-001",
+        student_name: "Jane Wambui Njeri",
+        amount: 65000,
+        paid_amount: 45000,
+        balance: 20000,
+        due_date: "2026-03-31",
+        description: "Semester 1 Tuition & Medical Lab Fees",
+        status: "partially_paid"
+      },
+      {
+        id: "inv-002",
+        invoice_no: "INV-2026-002",
+        student_id: "std-002",
+        student_name: "David Ochieng Otieno",
+        amount: 60000,
+        paid_amount: 60000,
+        balance: 0,
+        due_date: "2026-03-31",
+        description: "Semester 1 Nursing Tuition Fee",
+        status: "paid"
+      },
+      {
+        id: "inv-003",
+        invoice_no: "INV-2026-003",
+        student_id: "std-003",
+        student_name: "Aminah Hassan Omar",
+        amount: 62000,
+        paid_amount: 20000,
+        balance: 42000,
+        due_date: "2026-03-31",
+        description: "Semester 1 Lab Tech Tuition Fee",
+        status: "partially_paid"
+      }
+    ],
+    payments: [
+      {
+        id: "pay-001",
+        receipt_no: "RCP-2026-901",
+        student_id: "std-001",
+        student_name: "Jane Wambui Njeri",
+        amount_paid: 45000,
+        payment_method: "mpesa",
+        reference_code: "QJK9128X01",
+        payment_date: "2026-01-15",
+        received_by: "Accounts Office",
+        notes: "First installment via M-Pesa"
+      },
+      {
+        id: "pay-002",
+        receipt_no: "RCP-2026-902",
+        student_id: "std-002",
+        student_name: "David Ochieng Otieno",
+        amount_paid: 60000,
+        payment_method: "bank",
+        reference_code: "KCB-8819203",
+        payment_date: "2026-01-14",
+        received_by: "Accounts Office",
+        notes: "Full payment via KCB Bank Deposit"
+      }
+    ],
+    clinical: [
+      {
+        id: "cln-001",
+        student_id: "std-001",
+        student_name: "Jane Wambui Njeri",
+        hospital_name: "Mercylite Hospital",
+        department: "Emergency & Casualty",
+        supervisor_name: "Dr. Evans Mburu (Consultant Physician)",
+        supervisor_phone: "+254 720 112 233",
+        start_date: "2026-02-01",
+        end_date: "2026-05-31",
+        required_hours: 300,
+        completed_hours: 145,
+        status: "in_progress",
+        assessment_score: 84,
+        logbook_summary: "Demonstrated excellent skills in triage, IV line insertion, and patient history taking."
+      },
+      {
+        id: "cln-002",
+        student_id: "std-002",
+        student_name: "David Ochieng Otieno",
+        hospital_name: "Mercylite Hospital",
+        department: "Surgical Ward & Theatre",
+        supervisor_name: "Sister Grace Wanjiku (Senior Nursing Officer)",
+        supervisor_phone: "+254 722 445 566",
+        start_date: "2026-02-01",
+        end_date: "2026-05-31",
+        required_hours: 300,
+        completed_hours: 180,
+        status: "in_progress",
+        assessment_score: 88,
+        logbook_summary: "Active participation in pre-op prep, sterile field setup, and post-op vitals monitoring."
+      }
+    ],
+    results: [
+      {
+        id: "res-001",
+        student_id: "std-001",
+        student_name: "Jane Wambui Njeri",
+        unit_code: "ANA-101",
+        unit_name: "Human Anatomy & Histology I",
+        cat_marks: 24,
+        exam_marks: 56,
+        total_marks: 80,
+        grade: "A",
+        remarks: "Distinction",
+        semester: "Semester 1"
+      },
+      {
+        id: "res-002",
+        student_id: "std-001",
+        student_name: "Jane Wambui Njeri",
+        unit_code: "PHY-102",
+        unit_name: "Medical Physiology",
+        cat_marks: 21,
+        exam_marks: 48,
+        total_marks: 69,
+        grade: "B",
+        remarks: "Credit",
+        semester: "Semester 1"
+      }
+    ],
+    attendance: [
+      { id: "att-001", student_id: "std-001", student_name: "Jane Wambui Njeri", unit_code: "ANA-101", date: "2026-07-28", status: "present" },
+      { id: "att-002", student_id: "std-002", student_name: "David Ochieng Otieno", unit_code: "NUR-201", date: "2026-07-28", status: "present" },
+      { id: "att-003", student_id: "std-003", student_name: "Aminah Hassan Omar", unit_code: "MLT-501", date: "2026-07-28", status: "late" }
+    ],
+    books: [
+      { id: "bk-001", title: "Davidson's Principles and Practice of Medicine", author: "Ian Penman", category: "Clinical Medicine", quantity: 15, available: 12 },
+      { id: "bk-002", title: "Brunner & Suddarth Textbook of Medical-Surgical Nursing", author: "Janice Hinkle", category: "Nursing", quantity: 12, available: 9 },
+      { id: "bk-003", title: "Ross & Wilson Anatomy and Physiology", author: "Anne Waugh", category: "Anatomy", quantity: 25, available: 20 }
+    ],
+    borrows: [
+      { id: "br-001", book_id: "bk-001", book_title: "Davidson's Principles and Practice of Medicine", student_name: "Jane Wambui Njeri", borrow_date: "2026-07-10", due_date: "2026-08-10", status: "borrowed" }
+    ],
+    announcements: [
+      { id: "anc-001", title: "Semester 1 Clinical Rotations Commencement", content: "All Year 1 Clinical Medicine and Nursing students are instructed to report to Mercylite Hospital Main Complex by 8:00 AM on Monday.", category: "Clinical", date: "2026-07-25", author: "Principal" },
+      { id: "anc-002", title: "Fee Payment Deadline Notice", content: "Please ensure all outstanding fee balances for Semester 1 are cleared before mid-term examination week.", category: "Finance", date: "2026-07-20", author: "Finance Office" }
+    ],
+    assignments: [
+      { id: "asg-001", unit_code: "ANA-101", title: "Cardiovascular System Histology Report", deadline: "2026-08-05", max_marks: 30, description: "Detailed summary of cardiac muscle histology and coronary blood supply." }
+    ],
+    staff: [
+      { id: "stf-001", staff_no: "MTC/ST/001", full_name: "Dr. Harrison Kamau", role: "administrator", department: "Administration", email: "h.kamau@mercylifecollege.ac.ke", phone: "+254 722 000 111", status: "active", qualification: "MBChB, MMed (Surgery)" },
+      { id: "stf-002", staff_no: "MTC/ST/002", full_name: "Prof. Catherine Muthoni", role: "principal", department: "Academic Affairs", email: "principal@mercylifecollege.ac.ke", phone: "+254 722 222 333", status: "active", qualification: "PhD Medical Education" },
+      { id: "stf-003", staff_no: "MTC/ST/003", full_name: "Dr. Evans Mburu", role: "lecturer", department: "Clinical Medicine", email: "e.mburu@mercylifecollege.ac.ke", phone: "+254 720 112 233", status: "active", qualification: "MBChB, Dip. Med Ed" }
+    ],
+    audit_logs: [
+      { id: "log-001", user_email: "h.kamau@mercylifecollege.ac.ke", action: "LOGIN", details: "Administrator logged into ERP portal", timestamp: "2026-07-30 08:14:00" },
+      { id: "log-002", user_email: "accounts@mercylifecollege.ac.ke", action: "RECORD_PAYMENT", details: "Recorded M-Pesa Payment RCP-2026-901 for KSh 45,000", timestamp: "2026-07-30 08:30:00" }
+    ]
+  };
+
+  localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(initialDB));
+  return initialDB;
+}
+
+function saveMockDB(db) {
+  localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(db));
+}
+
+// Data Abstraction Service (Tries Supabase Database first, falls back smoothly to Mock DB)
+export const dbService = {
+  async getStudents() {
+    try {
+      const { data, error } = await supabase.from('students').select('*');
+      if (!error && data && data.length > 0) return data;
+    } catch (e) {
+      console.log("Using Mock DB for Students", e);
+    }
+    return getMockDB().students;
+  },
+
+  async addStudent(studentData) {
+    const newStudent = {
+      id: "std-" + Date.now(),
+      admission_no: studentData.admission_no || `MTC/2026/0${Math.floor(100 + Math.random() * 900)}`,
+      created_at: new Date().toISOString().split('T')[0],
+      status: "active",
+      ...studentData
+    };
+    try {
+      await supabase.from('students').insert([newStudent]);
+    } catch (e) {
+      console.log("Mock Insert Student");
+    }
+    const db = getMockDB();
+    db.students.unshift(newStudent);
+    saveMockDB(db);
+    return newStudent;
+  },
+
+  async getCourses() {
+    try {
+      const { data, error } = await supabase.from('courses').select('*');
+      if (!error && data && data.length > 0) return data;
+    } catch (e) {}
+    return getMockDB().courses;
+  },
+
+  async addCourse(courseData) {
+    const newCourse = { id: "crs-" + Date.now(), ...courseData };
+    const db = getMockDB();
+    db.courses.push(newCourse);
+    saveMockDB(db);
+    return newCourse;
+  },
+
+  async getInvoices() {
+    return getMockDB().invoices;
+  },
+
+  async addInvoice(invoiceData) {
+    const db = getMockDB();
+    const newInv = { id: "inv-" + Date.now(), invoice_no: `INV-2026-00${db.invoices.length + 1}`, ...invoiceData };
+    db.invoices.unshift(newInv);
+    saveMockDB(db);
+    return newInv;
+  },
+
+  async getPayments() {
+    return getMockDB().payments;
+  },
+
+  async recordPayment(paymentData) {
+    const db = getMockDB();
+    const newPayment = {
+      id: "pay-" + Date.now(),
+      receipt_no: `RCP-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      payment_date: new Date().toISOString().split('T')[0],
+      received_by: "Finance Office",
+      ...paymentData
+    };
+    db.payments.unshift(newPayment);
+
+    // Update invoice balance
+    const invoice = db.invoices.find(i => i.id === paymentData.invoice_id || i.student_id === paymentData.student_id);
+    if (invoice) {
+      invoice.paid_amount = Number(invoice.paid_amount) + Number(paymentData.amount_paid);
+      invoice.balance = Math.max(0, Number(invoice.amount) - Number(invoice.paid_amount));
+      if (invoice.balance === 0) invoice.status = 'paid';
+      else invoice.status = 'partially_paid';
+    }
+    saveMockDB(db);
+    return newPayment;
+  },
+
+  async getClinicalAttachments() {
+    return getMockDB().clinical;
+  },
+
+  async getExamResults() {
+    return getMockDB().results;
+  },
+
+  async addExamResult(resultData) {
+    const db = getMockDB();
+    const newRes = { id: "res-" + Date.now(), ...resultData };
+    db.results.unshift(newRes);
+    saveMockDB(db);
+    return newRes;
+  },
+
+  async getAttendance() {
+    return getMockDB().attendance;
+  },
+
+  async markAttendance(records) {
+    const db = getMockDB();
+    db.attendance = [...records, ...db.attendance];
+    saveMockDB(db);
+    return records;
+  },
+
+  async getBooks() {
+    return getMockDB().books;
+  },
+
+  async getAnnouncements() {
+    return getMockDB().announcements;
+  },
+
+  async addAnnouncement(announcementData) {
+    const db = getMockDB();
+    const newAnc = {
+      id: "anc-" + Date.now(),
+      date: new Date().toISOString().split('T')[0],
+      ...announcementData
+    };
+    db.announcements.unshift(newAnc);
+    saveMockDB(db);
+    return newAnc;
+  },
+
+  async getAuditLogs() {
+    return getMockDB().audit_logs;
+  },
+
+  async logAudit(action, details, userEmail = "system@mercylifecollege.ac.ke") {
+    const db = getMockDB();
+    db.audit_logs.unshift({
+      id: "log-" + Date.now(),
+      user_email: userEmail,
+      action,
+      details,
+      timestamp: new Date().toLocaleString()
+    });
+    saveMockDB(db);
+  }
+};
